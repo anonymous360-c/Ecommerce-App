@@ -1,7 +1,14 @@
-export default function ProductCard({ product, onAddToCart, inCart }) {
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart } from "../store/cartSlice";
+
+export default function ProductCard({ product }) {
+  const dispatch = useDispatch();
+  const cartItems = useSelector((state) => state.cart.items);
+  const inCart = cartItems.find((i) => i.id === product.id);
+
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
-      {/* Image placeholder */}
+      {/* Image */}
       <div className="bg-gray-100 h-44 flex items-center justify-center text-5xl relative">
         {product.image}
         {product.badge && (
@@ -46,14 +53,14 @@ export default function ProductCard({ product, onAddToCart, inCart }) {
             )}
           </div>
           <button
-            onClick={() => onAddToCart(product.id)}
+            onClick={() => dispatch(addToCart(product))}
             className={`text-xs font-medium px-3 py-1.5 rounded-lg transition ${
               inCart
                 ? "bg-green-100 text-green-700 border border-green-300"
                 : "bg-blue-600 text-white hover:bg-blue-700"
             }`}
           >
-            {inCart ? "✓ Added" : "Add to Cart"}
+            {inCart ? `✓ In Cart (${inCart.quantity})` : "Add to Cart"}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
 
 const PRODUCTS = [
@@ -16,19 +17,13 @@ const PRODUCTS = [
 const CATEGORIES = ["All", "Electronics", "Accessories", "Footwear", "Bags", "Sports", "Home"];
 
 export default function Home() {
-  const navigate = useNavigate();
-  const [search, setSearch]       = useState("");
-  const [category, setCategory]   = useState("All");
-  const [sort, setSort]           = useState("default");
-  const [cart, setCart]           = useState(new Set());
+  const [search, setSearch]     = useState("");
+  const [category, setCategory] = useState("All");
+  const [sort, setSort]         = useState("default");
 
-  const toggleCart = (id) => {
-    setCart((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  };
+  const cartItems = useSelector((state) => state.cart.items);
+  const totalAmount = useSelector((state) => state.cart.totalAmount);
+  const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   let filtered = PRODUCTS
     .filter((p) => category === "All" || p.category === category)
@@ -45,7 +40,6 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <h1 className="text-xl font-bold text-blue-600 shrink-0">ShopEasy</h1>
 
-          {/* Search */}
           <input
             type="text"
             placeholder="Search products..."
@@ -54,28 +48,26 @@ export default function Home() {
             className="border border-gray-300 rounded-lg px-4 py-2 text-sm w-full max-w-sm outline-none focus:ring-2 focus:ring-blue-500 transition"
           />
 
-          {/* Cart + Logout */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button className="relative text-gray-600 hover:text-blue-600 transition">
-              <span className="text-2xl">🛒</span>
-              {cart.size > 0 && (
-                <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                  {cart.size}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => navigate("/login")}
-              className="text-sm text-gray-500 hover:text-blue-600 transition"
-            >
-              Sign out
-            </button>
-          </div>
+          <Link to="/cart" className="relative shrink-0">
+            <span className="text-2xl">🛒</span>
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                {cartCount}
+              </span>
+            )}
+          </Link>
         </div>
+
+        {/* Cart total bar */}
+        {cartCount > 0 && (
+          <div className="bg-blue-50 border-t border-blue-100 px-4 py-1.5 text-center text-sm text-blue-700">
+            🛒 {cartCount} items in cart — <strong>Total: ${totalAmount.toFixed(2)}</strong>
+            <Link to="/cart" className="ml-3 underline font-medium">View Cart</Link>
+          </div>
+        )}
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8">
-        {/* Hero */}
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold text-gray-800">Our Products</h2>
           <p className="text-gray-500 mt-1 text-sm">Find everything you need in one place</p>
@@ -83,7 +75,6 @@ export default function Home() {
 
         {/* Filters */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          {/* Category tabs */}
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
               <button
@@ -99,8 +90,6 @@ export default function Home() {
               </button>
             ))}
           </div>
-
-          {/* Sort */}
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
@@ -113,28 +102,20 @@ export default function Home() {
           </select>
         </div>
 
-        {/* Results */}
         <p className="text-sm text-gray-400 mb-4">
           Showing <span className="font-medium text-gray-700">{filtered.length}</span> products
         </p>
 
-        {/* Grid */}
-        {filtered.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filtered.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAddToCart={toggleCart}
-                inCart={cart.has(product.id)}
-              />
-            ))}
-          </div>
-        ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {filtered.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
           <div className="text-center py-20 text-gray-400">
             <p className="text-4xl mb-3">🔍</p>
             <p className="text-lg font-medium">No products found</p>
-            <p className="text-sm mt-1">Try a different search or category</p>
           </div>
         )}
       </main>
