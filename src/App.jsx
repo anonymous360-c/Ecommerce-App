@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -18,15 +17,6 @@ function Guard({ children }) {
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />
   return children
 }
-=======
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { Provider } from "react-redux";
-import { store } from "./store/store";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Home from "./pages/Home";
-import Cart from "./pages/Cart";
->>>>>>> 439035315d9404f5244cce2f41fd1467408090a3
 
 export default function App() {
   const dispatch = useDispatch()
@@ -39,7 +29,6 @@ export default function App() {
   }, [dispatch])
 
   return (
-<<<<<<< HEAD
     <BrowserRouter>
       <Routes>
         <Route path="/login"  element={<Login />} />
@@ -52,18 +41,4 @@ export default function App() {
       </Routes>
     </BrowserRouter>
   )
-=======
-    <Provider store={store}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/" element={<Home />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="*" element={<Navigate to="/login" />} />
-        </Routes>
-      </BrowserRouter>
-    </Provider>
-  );
->>>>>>> 439035315d9404f5244cce2f41fd1467408090a3
 }
